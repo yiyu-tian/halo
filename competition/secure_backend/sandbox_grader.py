@@ -112,4 +112,4 @@ def grade(scenario_id: str, framework: str) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(grade(sys.argv[1], sys.argv[2])))
+    sys.stdout.write(json.dumps(grade(sys.argv[1], sys.argv[2])) + "\n")

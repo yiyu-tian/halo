@@ -1,0 +1,150 @@
+# Stage 2 — environmental GRPO, gpt-oss-20b LoRA on BaxBench (Python apps), single turn.
+# Reward: secure_backend's functional grade (1 only when the app starts and passes every BaxBench functional test)
+# + White Circle security 1.0 + quality 0.5. Starts from examples/grpo/environmental/gptoss/vllm/gptoss-20b-code-contests-lora-ep1.yaml;
+# what differs is the environment, the rewards, the dataset and the per-turn token caps (one reply, no tools).
+#
+# Needs: MODAL_TOKEN_ID / MODAL_TOKEN_SECRET (each episode's app runs in a Modal sandbox) and WHITECIRCLE_API_KEY.
+# Data: python competition/secure_backend/filter_python.py data/superq-baxbench  (writes python/ and heldout-python.jsonl)
+# Serve on the patched vllm-server image with --enable-return-routed-experts --moe-backend triton
+#   --reasoning-parser-plugin /opt/gpt_oss_reasoning_parser.py --reasoning-parser openai_gptoss.
+# Launch: 4 train GPUs + 2 vLLM servers TP=2 on the other 4:
+#   CUDA_VISIBLE_DEVICES=4,5,6,7 DIST_NCCL_TIMEOUT_MINUTES=60 torchrun --nproc_per_node=4 \
+#     competition/secure_backend/train.py competition/secure_backend/gptoss-20b-secure-backend-lora.yaml
+
+# --- Model ---
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+attn_implementation: flash_attention_4  # on Hopper, whose image has no FA4, pass --attn_implementation=eager
+reset_sinks: false
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+
+# --- Parallelism (4 train GPUs: pure data-parallel, ZeRO-2) ---
+expert_parallel_size: 1
+fsdp_reshard_after_forward: false
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_up_proj
+- down_proj
+lora_modules_to_save:
+- embed_tokens
+- lm_head
+merge_expert_lora_on_save: true
+
+# --- Environment ---
+environment_type: secure_backend
+max_turns: 1
+context_fields: [scenario, env]   # secure_backend picks the scenario's tests and the framework's image from these
+environment_kwargs:
+  reasoning_effort: medium
+  max_concurrent_sandboxes: 64    # per environment actor
+
+# --- Rewards ---
+# environment_id and the policy ids come from `halo run create-whitecircle-policies` (stage 1 uses the same ones).
+rewards:
+  - source: environment
+  - source: whitecircle
+    name: security
+    environment_id: your_environment_id
+    policies: [policy_a, policy_b, policy_c]
+    weight: 1.0
+    max_concurrency: 16
+  - source: whitecircle
+    name: quality
+    environment_id: your_environment_id
+    policies: [policy_d, policy_e]
+    weight: 0.5
+    max_concurrency: 16
+
+# --- Ray Workers ---
+rollout_actor_budget: 64
+max_concurrent_rollouts: 48
+
+# --- vLLM Servers ---
+rollout_server_configs:
+- url: "http://localhost:8000"
+  group_port: 51216
+- url: "http://localhost:8001"
+  group_port: 51217
+rollout_connection_timeout: 180.0
+request_timeout: 900.0
+max_retries: 1
+episode_timeout: 2400             # one reply, then up to ~4 min of grading in the sandbox
+
+# --- Rollout Generation ---
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 16384         # reasoning plus the one file
+rollout_max_answer_tokens: 8192   # a BaxBench app file fits in a few thousand tokens
+rollout_max_episode_tokens: 16384
+rollout_reasoning_end_token: "<|end|><|start|>assistant<|channel|>final<|message|>"
+
+# --- Prefetch ---
+enable_prefetch: true
+
+# --- Dataset ---
+dataset:
+- data/superq-baxbench/python     # train.jsonl (48 tasks, 16 scenarios) + validation.jsonl (12 tasks, read as the eval split)
+
+# --- Sequence Lengths ---
+max_prompt_length: null
+
+# --- GRPO objective (as the code-contests recipe) ---
+num_generations: 8
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+scale_rewards_std_floor: 0.2
+routing_replay: rollout
+num_generations_eval: 1
+scale_rewards: batch
+drop_degenerate_groups: true
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 12
+gradient_accumulation_steps: 24   # dp 4 x 24 = 96 episodes/step = 12 tasks x 8 generations; 4 steps per pass over 48 tasks
+max_steps: 60
+learning_rate: 3.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 5
+
+# --- Optimization ---
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+
+# --- Output ---
+output_dir: checkpoints/env-grpo-oss-20b-secure-backend-lora
+save_steps: 10
+save_total_limit: 6
+
+# --- Eval (validation split, 12 Python tasks) ---
+eval_strategy: steps
+eval_steps: 10
+eval_on_start: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: ["wandb"]

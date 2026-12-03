@@ -7,14 +7,13 @@ import logging
 import re
 from typing import Any
 
+from competition.secure_backend.modal_grader import GraderInfraError, ModalGrader
 from halo.environments.environment_base import AsyncEnvironmentBase
 from halo.environments.episodes.episode_keys import COMPLETED_KEY, EPISODE_SLICES_KEY
 from halo.environments.episodes.episode_scoring import EpisodeGrade
 from halo.environments.episodes.messages import StepOutcome, Trajectory
 from halo.environments.registry import register_environment
 from halo.inference.response import ENGINE_CUT_FINISH_REASONS
-
-from competition.secure_backend.modal_grader import GraderInfraError, ModalGrader
 
 logger = logging.getLogger(__name__)
 
