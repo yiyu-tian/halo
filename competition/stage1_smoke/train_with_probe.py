@@ -8,6 +8,8 @@ import sys
 import torch
 from torch.optim.optimizer import register_optimizer_step_post_hook, register_optimizer_step_pre_hook
 
+from competition.stage1_smoke.wc_rate_control import install
+
 snapshots = []
 steps = 0
 
@@ -48,6 +50,7 @@ if os.getenv("RANK", "0") == "0":
     register_optimizer_step_pre_hook(snapshot)
     register_optimizer_step_post_hook(verify)
 
+install()
 target = Path.cwd() / "scripts/training/grpo/online.py"
 sys.argv[0] = str(target)
 runpy.run_path(str(target), run_name="__main__")
