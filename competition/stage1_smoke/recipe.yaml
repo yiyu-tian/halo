@@ -3,7 +3,8 @@ model_name_or_path: unsloth/gpt-oss-20b-BF16
 attn_implementation: eager
 reset_sinks: false
 expert_parallel_size: 2
-dataset: /tmp/superq-grpo-data/python
+dataset: /tmp/superq-grpo-data/python-arrow
+test_size: null
 rewards:
 - source: whitecircle
   name: security

@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from datasets import Dataset, DatasetDict
 from huggingface_hub import hf_hub_download
 
 REPO = "superq-halo/superq-halo-baxbench"
@@ -14,10 +15,8 @@ SPLITS = {
 
 
 def main():
-    out = Path("/tmp/superq-grpo-data/python")
-    out.mkdir(exist_ok=True, parents=True)
-    if {p.name for p in out.iterdir()} - {"train.jsonl", "validation.jsonl"}:
-        raise RuntimeError("Unexpected files in training data directory")
+    out = Path("/tmp/superq-grpo-data/python-arrow")
+    partitions = DatasetDict()
     used_tasks = set()
     used_scenarios = set()
     for split, (count, digest) in SPLITS.items():
@@ -36,10 +35,9 @@ def main():
             raise ValueError("Unexpected conversation format: " + split)
         used_tasks.update(tasks)
         used_scenarios.update(scenarios)
-        with (out / filename).open("w", encoding="utf-8") as f:
-            for row in selected:
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        partitions[split] = Dataset.from_list(selected)
         print(f"SUPERQ_DATA split={split} python_rows={len(selected)} source_sha256={digest}", flush=True)
+    partitions.save_to_disk(str(out))
 
 
 if __name__ == "__main__":
