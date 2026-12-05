@@ -36,6 +36,8 @@ from competition.secure_backend.baxbench_requirements import FRAMEWORK_REQUIREME
 BAXBENCH_COMMIT = "de885cd93d561682e203a5a0d57c33b08aac6f5e"  # as modal_grader.py
 BAXBENCH_TARBALL = f"https://codeload.github.com/logic-star-ai/baxbench/tar.gz/{BAXBENCH_COMMIT}"
 RUNNER = pathlib.Path(__file__).with_name("baxbench_runner.py")
+# The template training forces (the stage-2 config's chat_template), so every path renders the prompt one way.
+CHAT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "jinja-templates" / "gpt-oss" / "gpt-oss-harmony.jinja"
 CODE_BLOCK = re.compile(r"<CODE>(.+?)</CODE>", re.DOTALL)  # as environment.py, which imports Modal
 FINAL_CHANNEL = "<|channel|>final<|message|>"
 FINAL_END = ("<|return|>", "<|end|>")
@@ -135,6 +137,7 @@ def generate_transformers(rows: list[dict], args, seed: int) -> list[dict]:
     from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
 
     tokenizer = AutoTokenizer.from_pretrained(args.adapter or args.model)
+    tokenizer.chat_template = CHAT_TEMPLATE.read_text()
     tokenizer.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
     if args.adapter:
