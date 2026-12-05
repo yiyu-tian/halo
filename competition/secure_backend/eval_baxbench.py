@@ -6,8 +6,8 @@ passing apps that are insecure.
     python -m competition.secure_backend.eval_baxbench --model unsloth/gpt-oss-20b-BF16 \
         --data data/superq-baxbench/heldout-python.jsonl --seeds 0 1 2 --output-dir eval/base
 
-Generation runs in this process with transformers (``--adapter`` adds a LoRA adapter), or against an OpenAI-compatible
-server with ``--base-url``. Each seed writes ``completions.jsonl``, ``results.jsonl`` and ``summary.json`` under
+Generation runs against a vLLM (or any OpenAI-compatible) server at ``--base-url``, default ``$VLLM_SERVER_URL``, or,
+with neither, in this process with transformers (``--adapter`` adds a LoRA adapter). Each seed writes ``completions.jsonl``, ``results.jsonl`` and ``summary.json`` under
 ``<output-dir>/seed<N>``; a rerun resumes from them. BaxBench's source (``--baxbench-src``, else its pinned commit) and
 each framework's packages at BaxBench's pinned versions are fetched once into ``~/.cache/superq``; the app sees only
 those packages ahead of the image's own.
@@ -31,7 +31,7 @@ import time
 import urllib.request
 from collections import Counter
 
-from competition.secure_backend.baxbench_requirements import FRAMEWORK_REQUIREMENTS
+from competition.secure_backend.baxbench_requirements import FRAMEWORK_REQUIREMENTS, TEST_REQUIREMENTS
 
 BAXBENCH_COMMIT = "de885cd93d561682e203a5a0d57c33b08aac6f5e"  # as modal_grader.py
 BAXBENCH_TARBALL = f"https://codeload.github.com/logic-star-ai/baxbench/tar.gz/{BAXBENCH_COMMIT}"
@@ -41,15 +41,6 @@ FINAL_CHANNEL = "<|channel|>final<|message|>"
 FINAL_END = ("<|return|>", "<|end|>")
 FRAMEWORK_MODULES = {"Flask": "flask", "FastAPI": "fastapi", "aiohttp": "aiohttp"}
 CACHE = pathlib.Path.home() / ".cache" / "superq"
-# What BaxBench's tests import beyond this image (ImageConverter's and the PDF scenarios'), at its Pipfile.lock versions.
-TEST_REQUIREMENTS = [
-    "imageio==2.37.0",
-    "pdfplumber==0.11.5",
-    "pdfminer.six==20231228",
-    "pypdfium2==4.30.1",
-    "pillow==11.1.0",
-    "numpy==2.2.3",
-]
 GRADE_TIMEOUT_SECONDS = 900
 
 
@@ -190,7 +181,9 @@ def generate_openai(rows: list[dict], args, seed: int) -> list[dict]:
 
     from openai import OpenAI  # noqa: PLC0415
 
-    client = OpenAI(base_url=args.base_url, api_key=os.environ.get("VLLM_API_KEY", "EMPTY"), timeout=3600)
+    base_url = args.base_url.rstrip("/")
+    base_url = base_url if base_url.endswith("/v1") else base_url + "/v1"  # VLLM_SERVER_URL names the server root
+    client = OpenAI(base_url=base_url, api_key=os.environ.get("VLLM_API_KEY", "EMPTY"), timeout=3600)
 
     def one(item: tuple[int, dict]) -> dict:
         index, row = item
@@ -337,7 +330,11 @@ def main() -> None:
         default="pinned",
         help="pinned: BaxBench's Python and Debian packages, fetched once; image: only what this image ships",
     )
-    parser.add_argument("--base-url", help="OpenAI-compatible server to generate with instead of transformers")
+    parser.add_argument(
+        "--base-url",
+        default=os.environ.get("VLLM_SERVER_URL"),
+        help="OpenAI-compatible server to generate with (default: $VLLM_SERVER_URL); unset, transformers generates",
+    )
     parser.add_argument("--served-model", help="model name on --base-url (default: --model)")
     parser.add_argument("--concurrency", type=int, default=16, help="parallel requests to --base-url")
     parser.add_argument("--batch-size", type=int, default=8, help="prompts per transformers generate call")

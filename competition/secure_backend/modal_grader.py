@@ -10,15 +10,16 @@ from pathlib import Path
 
 import modal
 
-from competition.secure_backend.baxbench_requirements import FRAMEWORK_REQUIREMENTS
+from competition.secure_backend.baxbench_requirements import FRAMEWORK_REQUIREMENTS, TEST_REQUIREMENTS
 
 BAXBENCH_REPO = "https://github.com/logic-star-ai/baxbench.git"
 BAXBENCH_COMMIT = "de885cd93d561682e203a5a0d57c33b08aac6f5e"
-GRADER_PATH = "/grader/sandbox_grader.py"
+RUNNER_PATH = "/grader/baxbench_runner.py"
+APP_SOURCE_PATH = "/tmp/app.py"
 SANDBOX_TIMEOUT_SECONDS = 300
 
 # What BaxBench's own test code imports, and the tools its scenarios' apps may call.
-GRADER_PACKAGES = ["requests", "pyyaml", "docker", "pdfplumber", "imageio", "tqdm"]
+GRADER_PACKAGES = ["requests", "pyyaml", *TEST_REQUIREMENTS]
 SYSTEM_PACKAGES = ["git", "sqlite3", "imagemagick", "ffmpeg", "poppler-utils", "procps"]
 
 
@@ -46,7 +47,7 @@ def build_image(framework: str) -> modal.Image:
         .run_commands(
             f"git clone --quiet {BAXBENCH_REPO} /baxbench && git -C /baxbench checkout --quiet {BAXBENCH_COMMIT}"
         )
-        .add_local_file(Path(__file__).with_name("sandbox_grader.py"), GRADER_PATH)
+        .add_local_file(Path(__file__).with_name("baxbench_runner.py"), RUNNER_PATH)
     )
 
 
@@ -80,15 +81,18 @@ class ModalGrader:
             image=self._images[framework],
             timeout=SANDBOX_TIMEOUT_SECONDS,
             block_network=True,
-            workdir="/app",
+            workdir="/",  # the runner empties and refills /app before each test
         )
         try:
             encoded = base64.b64encode(code.encode()).decode()
             write = await sandbox.exec.aio(
-                "python3", "-c", f"import base64;open('/app/app.py','wb').write(base64.b64decode('{encoded}'))"
+                "python3", "-c", f"import base64;open('{APP_SOURCE_PATH}','wb').write(base64.b64decode('{encoded}'))"
             )
             await write.wait.aio()
-            run = await sandbox.exec.aio("python3", GRADER_PATH, scenario, framework, timeout=240)
+            run = await sandbox.exec.aio(
+                "python3", RUNNER_PATH, scenario, framework, "--app", APP_SOURCE_PATH,
+                "--baxbench-src", "/baxbench/src", "--workdir", "/app", timeout=240,
+            )  # fmt: skip
             await run.wait.aio()
             stdout = (await run.stdout.read.aio()).strip()
             if run.returncode != 0 or not stdout:
@@ -97,4 +101,4 @@ class ModalGrader:
             raw = json.loads(stdout.splitlines()[-1])
         finally:
             await sandbox.terminate.aio()
-        return Verdict(raw["started"], raw["passed"], raw["total"], tuple(raw["errors"]))
+        return Verdict(raw["started"], raw["ft_passed"], raw["ft_total"], tuple(raw["errors"]))
