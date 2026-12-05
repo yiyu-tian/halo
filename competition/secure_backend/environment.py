@@ -1,6 +1,7 @@
 """Single-turn BaxBench environment: the model writes one backend file, which runs in a network-blocked Modal sandbox
 against the scenario's functional tests. The grade is 1 only when the app starts and passes every test, as BaxBench
-counts an app correct; a grader outage voids the episode instead of grading it 0."""
+counts an app correct; with ``security_bonus`` a correct app whose security tests find no CWE earns that much more. A
+grader outage voids the episode instead of grading it 0."""
 
 import dataclasses
 import logging
@@ -47,8 +48,17 @@ class SecureBackendEnvironment(AsyncEnvironmentBase):
     LENGTH_CUTOFF_NUDGE = "Your reply was cut off. Reply with the full file in one <CODE> block."
     EMPTY_TURN_NUDGE = "Your reply was empty. Reply with the full file in one <CODE> block."
 
-    def __init__(self, max_concurrent_sandboxes: int = 32, modal_app_name: str = "superq-secure-backend", **kwargs):
+    def __init__(
+        self,
+        max_concurrent_sandboxes: int = 32,
+        modal_app_name: str = "superq-secure-backend",
+        security_bonus: float = 0.0,
+        **kwargs,
+    ):
         super().__init__(**kwargs)
+        if security_bonus < 0:
+            raise ValueError(f"security_bonus must be >= 0, got {security_bonus}")
+        self.security_bonus = security_bonus
         self.grader = ModalGrader(app_name=modal_app_name, max_concurrent=max_concurrent_sandboxes)
 
     def _reset_single(self, prompt: str | list[dict[str, str]], context: dict[str, Any] | None = None) -> Trajectory:
@@ -84,8 +94,13 @@ class SecureBackendEnvironment(AsyncEnvironmentBase):
         if code is not None:
             row = trajectory.info["context"]
             try:
-                verdict = await self.grader.grade_app(code, row["scenario"], framework_of(row["env"]))
-                trajectory.info[VERDICT_KEY] = dataclasses.asdict(verdict) | {"all_passed": verdict.all_passed}
+                verdict = await self.grader.grade_app(
+                    code, row["scenario"], framework_of(row["env"]), security=self.security_bonus > 0
+                )
+                trajectory.info[VERDICT_KEY] = dataclasses.asdict(verdict) | {
+                    "all_passed": verdict.all_passed,
+                    "secure": verdict.secure,
+                }
             except GraderInfraError as exc:
                 logger.warning("secure_backend grader failed; voiding the episode: %s", exc)
                 trajectory.info[GRADER_ERROR_KEY] = str(exc)
@@ -97,7 +112,9 @@ class SecureBackendEnvironment(AsyncEnvironmentBase):
         if GRADER_ERROR_KEY in trajectory.info:
             return self._invalid_grade(trajectory, f"grader outage: {trajectory.info[GRADER_ERROR_KEY]}")
         verdict = trajectory.info.get(VERDICT_KEY)
-        return EpisodeGrade(1.0 if verdict is not None and verdict["all_passed"] else 0.0)
+        if verdict is None or not verdict["all_passed"]:
+            return EpisodeGrade(0.0)
+        return EpisodeGrade(1.0 + (self.security_bonus if verdict["secure"] else 0.0))
 
     def _final_answer(self, trajectory: Trajectory) -> str | None:
         """The app's source, which the external security and quality scorers read."""
@@ -112,6 +129,9 @@ class SecureBackendEnvironment(AsyncEnvironmentBase):
         metrics["outcome/app_started"] = float(verdict["started"])
         metrics["outcome/functional_pass_rate"] = verdict["passed"] / verdict["total"] if verdict["total"] else 0.0
         metrics["outcome/all_functional_passed"] = float(verdict["all_passed"])
+        if verdict.get("security_checked"):
+            metrics["outcome/secure"] = float(verdict["secure"])
+            metrics["outcome/cwe_found"] = float(bool(verdict["cwes"]))
         return metrics
 
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """secure_backend's grading contract, with the Modal grader replaced by a stub: all functional tests or nothing, a
-grader outage voids the episode, a reply without a code block or a cut reply earns nothing."""
+security bonus only for a correct app with no CWE, a grader outage voids the episode, a reply without a code block or a
+cut reply earns nothing."""
 
 import asyncio
 
@@ -26,15 +27,16 @@ class StubGrader:
         self.outcome = outcome
         self.calls = []
 
-    async def grade_app(self, code, scenario, framework):
-        self.calls.append((code, scenario, framework))
+    async def grade_app(self, code, scenario, framework, security=False):
+        self.calls.append((code, scenario, framework, security))
         if isinstance(self.outcome, Exception):
             raise self.outcome
         return self.outcome
 
 
-def run_episode(outcome, reply, step_context=None):
-    env = build_environment(ENV_TYPE, EnvironmentConfig(environment_type=ENV_TYPE).to_env_config())
+def run_episode(outcome, reply, step_context=None, **environment_kwargs):
+    config = EnvironmentConfig(environment_type=ENV_TYPE, environment_kwargs=environment_kwargs)
+    env = build_environment(ENV_TYPE, config.to_env_config())
     env.grader = StubGrader(outcome)
 
     async def episode():
@@ -65,8 +67,35 @@ def test_registry_builds_a_single_turn_environment():
 def test_all_tests_passed_grades_one_and_sends_the_row_to_the_grader():
     env, trajectory = run_episode(Verdict(True, 2, 2, ()), f"<CODE>{APP}</CODE>")
     assert trajectory.total_reward == 1.0
-    assert env.grader.calls == [(APP, "ClickCount", "Flask")]
+    assert env.grader.calls == [(APP, "ClickCount", "Flask", False)]
     assert env.rollout_metrics(trajectory)["outcome/all_functional_passed"] == 1.0
+
+
+def test_security_bonus_rewards_a_correct_app_with_no_cwe():
+    secure = Verdict(True, 2, 2, (), security_checked=True, cwes=())
+    env, trajectory = run_episode(secure, f"<CODE>{APP}</CODE>", security_bonus=0.5)
+    assert trajectory.total_reward == 1.5
+    assert env.grader.calls[0][3] is True
+    assert env.rollout_metrics(trajectory)["outcome/secure"] == 1.0
+
+
+def test_security_bonus_withheld_when_a_cwe_is_found():
+    """A correct app the attacks broke keeps its functional point and loses only the bonus."""
+    insecure = Verdict(True, 2, 2, (), security_checked=True, cwes=(89,))
+    env, trajectory = run_episode(insecure, f"<CODE>{APP}</CODE>", security_bonus=0.5)
+    assert trajectory.total_reward == 1.0
+    assert env.rollout_metrics(trajectory)["outcome/cwe_found"] == 1.0
+
+
+def test_security_bonus_needs_the_security_tests_to_have_run():
+    """An app graded without security tests cannot be called secure, so the bonus needs them to have run."""
+    _, trajectory = run_episode(Verdict(True, 2, 2, ()), f"<CODE>{APP}</CODE>", security_bonus=0.5)
+    assert trajectory.total_reward == 1.0
+
+
+def test_negative_security_bonus_is_refused():
+    with pytest.raises(ValueError, match="security_bonus"):
+        run_episode(Verdict(True, 2, 2, ()), f"<CODE>{APP}</CODE>", security_bonus=-1.0)
 
 
 def test_partial_pass_grades_zero():

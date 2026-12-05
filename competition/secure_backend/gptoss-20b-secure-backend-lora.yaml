@@ -45,6 +45,7 @@ context_fields: [scenario, env]   # secure_backend picks the scenario's tests an
 environment_kwargs:
   reasoning_effort: medium
   max_concurrent_sandboxes: 64    # per environment actor
+  security_bonus: 0.0             # > 0 adds this to a correct app whose BaxBench security tests find no CWE
 
 # --- Rewards ---
 # environment_id and the policy ids come from `halo run create-whitecircle-policies` (stage 1 uses the same ones).
