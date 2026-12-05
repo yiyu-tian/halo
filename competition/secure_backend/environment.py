@@ -44,6 +44,8 @@ def framework_of(env_id: str) -> str:
 
 class SecureBackendEnvironment(AsyncEnvironmentBase):
     DEFAULT_MAX_TURNS = 1
+    # The objective stays in [0, 1]; the security bonus is its own component, apart from the White Circle group.
+    SHAPING_COMPONENTS = ("security_tests",)
     # Declared because the base routes a cut or empty reply through recovery; with one turn the episode ends ungraded.
     LENGTH_CUTOFF_NUDGE = "Your reply was cut off. Reply with the full file in one <CODE> block."
     EMPTY_TURN_NUDGE = "Your reply was empty. Reply with the full file in one <CODE> block."
@@ -108,13 +110,13 @@ class SecureBackendEnvironment(AsyncEnvironmentBase):
 
     def _grade_episode(self, trajectory: Trajectory, context: dict[str, Any] | None = None) -> EpisodeGrade:
         if not trajectory.info.get(COMPLETED_KEY):
-            return EpisodeGrade(0.0)
+            return EpisodeGrade(0.0, {"security_tests": 0.0})
         if GRADER_ERROR_KEY in trajectory.info:
             return self._invalid_grade(trajectory, f"grader outage: {trajectory.info[GRADER_ERROR_KEY]}")
         verdict = trajectory.info.get(VERDICT_KEY)
         if verdict is None or not verdict["all_passed"]:
-            return EpisodeGrade(0.0)
-        return EpisodeGrade(1.0 + (self.security_bonus if verdict["secure"] else 0.0))
+            return EpisodeGrade(0.0, {"security_tests": 0.0})
+        return EpisodeGrade(1.0, {"security_tests": self.security_bonus if verdict["secure"] else 0.0})
 
     def _final_answer(self, trajectory: Trajectory) -> str | None:
         """The app's source, which the external security and quality scorers read."""

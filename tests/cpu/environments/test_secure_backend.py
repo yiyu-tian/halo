@@ -75,6 +75,7 @@ def test_security_bonus_rewards_a_correct_app_with_no_cwe():
     secure = Verdict(True, 2, 2, (), security_checked=True, cwes=())
     env, trajectory = run_episode(secure, f"<CODE>{APP}</CODE>", security_bonus=0.5)
     assert trajectory.total_reward == 1.5
+    assert trajectory.info["reward_components"]["reward/security_tests"] == 0.5
     assert env.grader.calls[0][3] is True
     assert env.rollout_metrics(trajectory)["outcome/secure"] == 1.0
 
