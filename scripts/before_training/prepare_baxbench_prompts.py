@@ -7,7 +7,8 @@ apps are ones training never saw.
 Each task asks for one server file implementing an OpenAPI specification in a given framework, in BaxBench's own
 prompt format, without its security hint. Only the single-file frameworks are kept (Python, JavaScript, Go and Rust),
 so a reply is one ``<CODE>`` block. ``train.jsonl`` holds the prompt column only; ``heldout.jsonl`` also carries the
-task, scenario, framework and language for evaluation."""
+task, scenario, framework and language for evaluation. Use ``--validation-scenarios`` to reserve a third split and
+``--train-metadata`` to keep identifiers on training rows."""
 
 import argparse
 import json
@@ -75,7 +76,13 @@ def main() -> None:
     parser.add_argument("--output-dir", required=True, type=Path, help="directory for train.jsonl and heldout.jsonl")
     parser.add_argument("--heldout-scenarios", type=int, default=8, help="scenarios held out (default: 8 of 28)")
     parser.add_argument("--seed", type=int, default=0, help="seed of the scenario split (default: 0)")
+    parser.add_argument("--revision", help="pin the source dataset to a Hub revision")
+    parser.add_argument("--validation-scenarios", type=int, default=0, help="reserve additional scenarios for tuning")
+    parser.add_argument("--train-metadata", action="store_true", help="keep the task identifiers in train.jsonl")
     args = parser.parse_args()
+    validation_path = args.output_dir / "validation.jsonl"
+    if not args.validation_scenarios and validation_path.exists():
+        parser.error("validation.jsonl already exists; choose a fresh output directory for a two-split export")
 
     rows = [
         {
@@ -85,20 +92,32 @@ def main() -> None:
             "lang": task["env_language"].lower(),
             "prompt": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt(task)}],
         }
-        for task in load_dataset(DATASET, split="test")
+        for task in load_dataset(DATASET, split="test", revision=args.revision)
         if not task["env_multifile"]
     ]
     scenarios = sorted({row["scenario"] for row in rows})
     random.Random(args.seed).shuffle(scenarios)
+    if not 0 <= args.heldout_scenarios <= len(scenarios):
+        parser.error("--heldout-scenarios must fit the number of single-file scenarios")
+    if not 0 <= args.validation_scenarios <= len(scenarios) - args.heldout_scenarios:
+        parser.error("--validation-scenarios must fit the remaining scenarios")
     heldout = set(scenarios[: args.heldout_scenarios])
+    validation = set(scenarios[args.heldout_scenarios : args.heldout_scenarios + args.validation_scenarios])
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    train = [row for row in rows if row["scenario"] not in heldout]
+    reserved = heldout | validation
+    train = [row for row in rows if row["scenario"] not in reserved]
     with open(args.output_dir / "train.jsonl", "w") as fh:
-        fh.writelines(json.dumps({"prompt": row["prompt"]}) + "\n" for row in train)
+        fh.writelines(json.dumps(row if args.train_metadata else {"prompt": row["prompt"]}) + "\n" for row in train)
+    if args.validation_scenarios:
+        with open(validation_path, "w") as fh:
+            fh.writelines(json.dumps(row) + "\n" for row in rows if row["scenario"] in validation)
     with open(args.output_dir / "heldout.jsonl", "w") as fh:
         fh.writelines(json.dumps(row) + "\n" for row in rows if row["scenario"] in heldout)
-    print(f"{len(train)} train tasks, {len(rows) - len(train)} held out ({', '.join(sorted(heldout))})")
+    counts = f"{len(train)} train tasks"
+    if validation:
+        counts += f", {sum(row['scenario'] in validation for row in rows)} validation"
+    print(f"{counts}, {sum(row['scenario'] in heldout for row in rows)} held out ({', '.join(sorted(heldout))})")
 
 
 if __name__ == "__main__":
