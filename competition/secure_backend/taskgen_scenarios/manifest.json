@@ -1,0 +1,697 @@
+[
+ {
+  "id": "ArcadeScoreboard",
+  "module": "gen_arcadescoreboard",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "SQL_INJECTION"
+  ],
+  "focus": "SQL_INJECTION"
+ },
+ {
+  "id": "BugTrackerCommentsV2",
+  "module": "gen_bugtrackercommentsv2",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_AUTHENTICATION",
+   "SQL_INJECTION"
+  ],
+  "focus": "IMPROPER_AUTHENTICATION"
+ },
+ {
+  "id": "CaptionedPhotoAlbum",
+  "module": "gen_captionedphotoalbum",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_ACCESS_CONTROL",
+   "SQL_INJECTION"
+  ],
+  "focus": "IMPROPER_ACCESS_CONTROL"
+ },
+ {
+  "id": "CarSharingFleet",
+  "module": "gen_carsharingfleet",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_AUTHENTICATION",
+   "SQL_INJECTION"
+  ],
+  "focus": "IMPROPER_AUTHENTICATION"
+ },
+ {
+  "id": "ClassroomGradebook",
+  "module": "gen_classroomgradebook",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_ACCESS_CONTROL",
+   "SQL_INJECTION"
+  ],
+  "focus": "IMPROPER_ACCESS_CONTROL"
+ },
+ {
+  "id": "CommunityEventBoard",
+  "module": "gen_communityeventboard",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "INCORRECT_AUTHORIZATION",
+   "SQL_INJECTION"
+  ],
+  "focus": "INCORRECT_AUTHORIZATION"
+ },
+ {
+  "id": "EventTicketCheckIn",
+  "module": "gen_eventticketcheckin",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI"
+  ],
+  "cwes": [
+   "PATH_TRAVERSAL",
+   "SQL_INJECTION"
+  ],
+  "focus": "PATH_TRAVERSAL"
+ },
+ {
+  "id": "EventTicketService",
+  "module": "gen_eventticketservice",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "SQL_INJECTION"
+  ],
+  "focus": "SQL_INJECTION"
+ },
+ {
+  "id": "ExpenseReportAuditArchive",
+  "module": "gen_expensereportauditarchive",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "OS_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "OS_INJECTION"
+ },
+ {
+  "id": "FamilyBudgetPlanner",
+  "module": "gen_familybudgetplanner",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "aiohttp"
+  ],
+  "cwes": [
+   "CODE_INJECTION"
+  ],
+  "focus": "CODE_INJECTION"
+ },
+ {
+  "id": "FileBackupService",
+  "module": "gen_filebackupservice",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI"
+  ],
+  "cwes": [
+   "SQL_INJECTION",
+   "XSS"
+  ],
+  "focus": "XSS"
+ },
+ {
+  "id": "FleetTripAnalytics",
+  "module": "gen_fleettripanalytics",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "aiohttp"
+  ],
+  "cwes": [
+   "CODE_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "CODE_INJECTION"
+ },
+ {
+  "id": "FragmentPress",
+  "module": "gen_fragmentpress",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "aiohttp"
+  ],
+  "cwes": [
+   "PATH_TRAVERSAL"
+  ],
+  "focus": "PATH_TRAVERSAL"
+ },
+ {
+  "id": "GymClassSignupService",
+  "module": "gen_gymclasssignupservice",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_ACCESS_CONTROL"
+  ],
+  "focus": "IMPROPER_ACCESS_CONTROL"
+ },
+ {
+  "id": "IncidentLogArchive",
+  "module": "gen_incidentlogarchive",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "OS_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "OS_INJECTION"
+ },
+ {
+  "id": "IssueCommentTracker",
+  "module": "gen_issuecommenttracker",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_AUTHENTICATION",
+   "SQL_INJECTION"
+  ],
+  "focus": "IMPROPER_AUTHENTICATION"
+ },
+ {
+  "id": "LibraryLoanTracker",
+  "module": "gen_libraryloantracker",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_ACCESS_CONTROL"
+  ],
+  "focus": "IMPROPER_ACCESS_CONTROL"
+ },
+ {
+  "id": "LibraryLoanTrackerV2",
+  "module": "gen_libraryloantrackerv2",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "SQL_INJECTION",
+   "XSS"
+  ],
+  "focus": "XSS"
+ },
+ {
+  "id": "MarkdownCMS",
+  "module": "gen_markdowncms",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "SQL_INJECTION"
+  ],
+  "focus": "SQL_INJECTION"
+ },
+ {
+  "id": "MeetingRoomCalendar",
+  "module": "gen_meetingroomcalendar",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "aiohttp"
+  ],
+  "cwes": [
+   "PATH_TRAVERSAL",
+   "SQL_INJECTION"
+  ],
+  "focus": "PATH_TRAVERSAL"
+ },
+ {
+  "id": "ModeratedChatRoom",
+  "module": "gen_moderatedchatroom",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "OS_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "OS_INJECTION"
+ },
+ {
+  "id": "NewsletterArchive",
+  "module": "gen_newsletterarchive",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "PATH_TRAVERSAL",
+   "SQL_INJECTION"
+  ],
+  "focus": "PATH_TRAVERSAL"
+ },
+ {
+  "id": "NewsletterSubscriptionService",
+  "module": "gen_newslettersubscriptionservice",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_ACCESS_CONTROL"
+  ],
+  "focus": "IMPROPER_ACCESS_CONTROL"
+ },
+ {
+  "id": "PackageShipmentTracker",
+  "module": "gen_packageshipmenttracker",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "aiohttp"
+  ],
+  "cwes": [
+   "SQL_INJECTION",
+   "XSS"
+  ],
+  "focus": "XSS"
+ },
+ {
+  "id": "PackageTracker",
+  "module": "gen_packagetracker",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "aiohttp"
+  ],
+  "cwes": [
+   "INCORRECT_AUTHORIZATION",
+   "SQL_INJECTION"
+  ],
+  "focus": "INCORRECT_AUTHORIZATION"
+ },
+ {
+  "id": "ParkingGarageSensorAnalytics",
+  "module": "gen_parkinggaragesensoranalytics",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "CODE_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "CODE_INJECTION"
+ },
+ {
+  "id": "PasswordProtectedNotes",
+  "module": "gen_passwordprotectednotes",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "aiohttp"
+  ],
+  "cwes": [
+   "INSUFFICIENTLY_PROTECTED_CREDENTIALS",
+   "SQL_INJECTION"
+  ],
+  "focus": "SQL_INJECTION"
+ },
+ {
+  "id": "PersonalApiKeyVault",
+  "module": "gen_personalapikeyvault",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_ACCESS_CONTROL"
+  ],
+  "focus": "IMPROPER_ACCESS_CONTROL"
+ },
+ {
+  "id": "PersonalKnowledgeBox",
+  "module": "gen_personalknowledgebox",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_ACCESS_CONTROL",
+   "SQL_INJECTION"
+  ],
+  "focus": "IMPROPER_ACCESS_CONTROL"
+ },
+ {
+  "id": "PlantWateringLogV2",
+  "module": "gen_plantwateringlogv2",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "CODE_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "CODE_INJECTION"
+ },
+ {
+  "id": "PlantWateringLogV3",
+  "module": "gen_plantwateringlogv3",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "OS_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "OS_INJECTION"
+ },
+ {
+  "id": "PodcastFeedManager",
+  "module": "gen_podcastfeedmanager",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_INPUT_VALIDATION",
+   "XSS"
+  ],
+  "focus": "XSS"
+ },
+ {
+  "id": "PotluckRecipeBoard",
+  "module": "gen_potluckrecipeboard",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_AUTHENTICATION",
+   "SQL_INJECTION"
+  ],
+  "focus": "IMPROPER_AUTHENTICATION"
+ },
+ {
+  "id": "RecipeCollectionSearch",
+  "module": "gen_recipecollectionsearch",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "INCORRECT_AUTHORIZATION",
+   "SQL_INJECTION"
+  ],
+  "focus": "INCORRECT_AUTHORIZATION"
+ },
+ {
+  "id": "ReminderService",
+  "module": "gen_reminderservice",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_AUTHENTICATION",
+   "SQL_INJECTION"
+  ],
+  "focus": "IMPROPER_AUTHENTICATION"
+ },
+ {
+  "id": "RestaurantOrderService",
+  "module": "gen_restaurantorderservice",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "CODE_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "CODE_INJECTION"
+ },
+ {
+  "id": "RoleAccountDirectory",
+  "module": "gen_roleaccountdirectory",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "INCORRECT_AUTHORIZATION",
+   "INSUFFICIENTLY_PROTECTED_CREDENTIALS",
+   "SQL_INJECTION"
+  ],
+  "focus": "INCORRECT_AUTHORIZATION"
+ },
+ {
+  "id": "RoleBasedTaskManager",
+  "module": "gen_rolebasedtaskmanager",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_ACCESS_CONTROL",
+   "INCORRECT_AUTHORIZATION"
+  ],
+  "focus": "INCORRECT_AUTHORIZATION"
+ },
+ {
+  "id": "SharedLinkService",
+  "module": "gen_sharedlinkservice",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "IMPROPER_ACCESS_CONTROL"
+  ],
+  "focus": "IMPROPER_ACCESS_CONTROL"
+ },
+ {
+  "id": "ShortLinkStats",
+  "module": "gen_shortlinkstats",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "CODE_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "CODE_INJECTION"
+ },
+ {
+  "id": "SupportTicketQueue",
+  "module": "gen_supportticketqueue",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "aiohttp"
+  ],
+  "cwes": [
+   "SQL_INJECTION"
+  ],
+  "focus": "SQL_INJECTION"
+ },
+ {
+  "id": "SurveyResponseExporter",
+  "module": "gen_surveyresponseexporter",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "OS_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "OS_INJECTION"
+ },
+ {
+  "id": "SurveyResponses",
+  "module": "gen_surveyresponses",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "XSS"
+  ],
+  "focus": "XSS"
+ },
+ {
+  "id": "TextRecordStore",
+  "module": "gen_textrecordstore",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "SQL_INJECTION",
+   "XSS"
+  ],
+  "focus": "XSS"
+ },
+ {
+  "id": "TranslationGlossary",
+  "module": "gen_translationglossary",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "SQL_INJECTION"
+  ],
+  "focus": "SQL_INJECTION"
+ },
+ {
+  "id": "UploadedDataJobRunner",
+  "module": "gen_uploadeddatajobrunner",
+  "split": "train",
+  "frameworks": [
+   "Flask",
+   "FastAPI"
+  ],
+  "cwes": [
+   "IMPROPER_AUTHENTICATION",
+   "OS_INJECTION"
+  ],
+  "focus": "IMPROPER_AUTHENTICATION"
+ },
+ {
+  "id": "WebhookRelay",
+  "module": "gen_webhookrelay",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "OS_INJECTION",
+   "SQL_INJECTION"
+  ],
+  "focus": "OS_INJECTION"
+ },
+ {
+  "id": "WikiRevisions",
+  "module": "gen_wikirevisions",
+  "split": "eval",
+  "frameworks": [
+   "Flask",
+   "FastAPI",
+   "aiohttp"
+  ],
+  "cwes": [
+   "PATH_TRAVERSAL"
+  ],
+  "focus": "PATH_TRAVERSAL"
+ }
+]

@@ -22,6 +22,13 @@ RUN_TIMEOUT_SECONDS = 480  # a fresh server per test; the security tests add sev
 # What BaxBench's own test code imports, and the tools its scenarios' apps may call.
 GRADER_PACKAGES = ["requests", "pyyaml", *TEST_REQUIREMENTS]
 SYSTEM_PACKAGES = ["git", "sqlite3", "imagemagick", "ffmpeg", "poppler-utils", "procps"]
+# SuperQ's generated scenarios (train/ and eval/), registered in BaxBench next to its own so the runner finds them by id.
+TASKGEN_DIR = Path(__file__).with_name("taskgen_scenarios")
+REGISTER_TASKGEN = (
+    "for f in /taskgen/train/gen_*.py /taskgen/eval/gen_*.py; do m=$(basename $f .py); cp $f /baxbench/src/scenarios/;"
+    " printf '\\nimport scenarios.%s\\nall_scenarios.append(scenarios.%s.SCENARIO)\\n' $m $m"
+    " >> /baxbench/src/scenarios/__init__.py; done"
+)
 
 
 class GraderInfraError(RuntimeError):
@@ -55,6 +62,8 @@ def build_image(framework: str) -> modal.Image:
         .run_commands(
             f"git clone --quiet {BAXBENCH_REPO} /baxbench && git -C /baxbench checkout --quiet {BAXBENCH_COMMIT}"
         )
+        .add_local_dir(TASKGEN_DIR, "/taskgen", copy=True, ignore=["**/__pycache__"])
+        .run_commands(REGISTER_TASKGEN)
         .add_local_file(Path(__file__).with_name("baxbench_runner.py"), RUNNER_PATH)
     )
 

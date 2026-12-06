@@ -2,7 +2,11 @@
 ``python/validation.jsonl`` form the training dataset directory (Halo reads ``validation`` as its eval split), and
 ``heldout-python.jsonl`` stays outside it for the final evaluation.
 
-    python competition/secure_backend/filter_python.py data/superq-baxbench
+    python competition/secure_backend/filter_python.py data/superq-baxbench [--taskgen]
+
+``--taskgen`` adds SuperQ's generated training tasks (``taskgen_train.jsonl``) to ``python/train.jsonl`` and copies
+their held-out half (``taskgen_eval.jsonl``) to ``taskgen-eval-python.jsonl``, outside the training directory: those
+tasks never go into training. The grader image registers both halves (``taskgen_scenarios/``).
 """
 
 import json
@@ -23,11 +27,19 @@ def write(path: Path, rows: list[dict]) -> None:
     path.write_text("".join(json.dumps(row) + "\n" for row in rows))
 
 
-def main(data_dir: Path) -> None:
-    write(data_dir / "python" / "train.jsonl", python_rows(data_dir / "train.jsonl"))
+def main(data_dir: Path, taskgen: bool = False) -> None:
+    train = python_rows(data_dir / "train.jsonl")
+    if taskgen:
+        generated = python_rows(data_dir / "taskgen_train.jsonl")
+        held_out = python_rows(data_dir / "taskgen_eval.jsonl")
+        if {r["scenario"] for r in held_out} & {r["scenario"] for r in train + generated}:
+            raise SystemExit("a taskgen eval scenario is also in the training rows")
+        train += generated
+        write(data_dir / "taskgen-eval-python.jsonl", held_out)
+    write(data_dir / "python" / "train.jsonl", train)
     write(data_dir / "python" / "validation.jsonl", python_rows(data_dir / "validation.jsonl"))
     write(data_dir / "heldout-python.jsonl", python_rows(data_dir / "heldout.jsonl"))
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), taskgen="--taskgen" in sys.argv[2:])
