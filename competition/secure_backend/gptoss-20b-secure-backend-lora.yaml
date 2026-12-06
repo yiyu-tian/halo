@@ -5,6 +5,7 @@
 #
 # Needs: MODAL_TOKEN_ID / MODAL_TOKEN_SECRET (each episode's app runs in a Modal sandbox) and WHITECIRCLE_API_KEY.
 # Data: python competition/secure_backend/filter_python.py data/superq-baxbench  (writes python/ and heldout-python.jsonl)
+#   add --taskgen to train on SuperQ's generated tasks too; their eval half never enters training
 # Serve on the patched vllm-server image with --enable-return-routed-experts --moe-backend triton
 #   --reasoning-parser-plugin /opt/gpt_oss_reasoning_parser.py --reasoning-parser openai_gptoss.
 # Launch: 4 train GPUs + 2 vLLM servers TP=2 on the other 4:
