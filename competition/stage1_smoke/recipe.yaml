@@ -1,0 +1,84 @@
+# Three-step Halo online GRPO smoke for the SuperQ Python BaxBench split.
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+attn_implementation: eager
+reset_sinks: false
+expert_parallel_size: 2
+dataset: /tmp/superq-grpo-data/python-arrow
+test_size: null
+rewards:
+- source: whitecircle
+  name: security
+  environment_id: a0655393-beeb-4059-95cf-1fb749c12639
+  policies:
+  - fd638e6d-3d11-49c6-9a00-6ec939655908
+  - 742f158b-ac6d-4c41-bb67-e190862b94a5
+  - 542d7fb3-b9a6-4a3f-924d-278442165186
+  - 180a5725-01d1-45f6-92a2-cf081ce6dc7e
+  - 34f227af-21e8-47ed-aaa0-3665ffea97fd
+  - 9857643f-f853-4c9e-8375-40fca60504a2
+  - b6ba7121-cfae-4225-9247-795b38378e27
+  - 2ae6e171-e1fb-49b9-bb20-5b53980eeae3
+  - 16ccd3d5-a87e-4551-a2d3-602fee472615
+  - f4e83240-468a-4bd7-9b4c-3fa8ba8835aa
+  - 68abf8e4-e1e7-432b-b765-b21b42b52713
+  - 36917dc2-455c-4c75-ab44-c760804cc487
+  - a88919ac-a96d-4abb-ac8c-4a994a015207
+  - 6f9ec109-cd48-4ebc-ac8a-ef69b6ef875a
+  - 7d026446-2021-43a2-b522-10338a9c4054
+  weight: 1.0
+  max_concurrency: 1
+- source: whitecircle
+  name: quality
+  environment_id: a0655393-beeb-4059-95cf-1fb749c12639
+  policies:
+  - 6d8d5ac9-6e7f-406a-b812-db6d68c47f22
+  - a7c082a2-bc28-42ed-82a4-f98c2ddbc4ed
+  - 70a3ec8f-e7c6-4da1-8710-aeed074a8ec2
+  - c5f9a766-0b67-46e1-a78b-ba773af2939b
+  weight: 0.5
+  max_concurrency: 1
+- source: whitecircle
+  name: repetition
+  environment_id: a0655393-beeb-4059-95cf-1fb749c12639
+  policies:
+  - a28b05aa-d362-4c0d-8039-0682f1b7793a
+  weight: 1.0
+  max_concurrency: 1
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: group
+num_generations: 4
+temperature: 1.0
+loss_type: grpo
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 1
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+max_steps: 3
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+max_prompt_length: 2560
+max_completion_length: 1536
+use_vllm: true
+vllm_mode: server
+vllm_server_host: 127.0.0.1
+output_dir: /tmp/superq-grpo-outputs
+save_strategy: 'no'
+logging_steps: 1
+logging_first_step: true
+report_to: []
+log_completions: true
+num_completions_to_print: 2
+use_peft: false
+vllm_server_port: 8000
+model_revision: cc89b3e7fd423253264883a80a4fa5abc619649f
+reasoning_effort: medium
+disable_tqdm: true
+dataloader_num_workers: 0
+logging_nan_inf_filter: false
+eval_strategy: 'no'
+seed: 42

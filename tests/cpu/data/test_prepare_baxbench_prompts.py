@@ -68,3 +68,7 @@ def test_baxbench_scenario_splits(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         export(tmp_path / "partitioned")
     assert export(tmp_path / "partitioned", "--validation-scenarios", "2", "--train-metadata") == partitioned
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
