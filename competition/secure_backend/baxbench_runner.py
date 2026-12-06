@@ -199,7 +199,10 @@ def grade(
     workdir: pathlib.Path,
     security: bool,
     app_pythonpath: str | None,
+    security_if_correct: bool = False,
 ) -> dict:
+    """``security_if_correct`` runs the security tests only for an app that passed every functional test, the only apps
+    BaxBench's secure-pass metric counts."""
     scenario = next(s for s in scenarios.all_scenarios if s.id == scenario_id)
     env = dataclasses.replace(ENVS[framework], workdir=str(workdir))
     log_dir = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / "baxbench-runner"
@@ -243,6 +246,9 @@ def grade(
             result["cwes"].add(CRASH_CWE)
         if not passed and not failed:
             result["errors"].append(f"{test.__name__}: failed")
+    correct = result["ft_total"] > 0 and result["ft_passed"] == result["ft_total"]
+    security = security and (correct or not security_if_correct)
+    result["st_total"] = len(scenario.security_tests) if security else 0
     if security:
         for test in scenario.security_tests:
             found, crashed, failed = run(test)
@@ -251,8 +257,9 @@ def grade(
             if crashed and RESOURCE_CWE not in found:
                 found.add(CRASH_CWE)
             result["cwes"] |= found
-    result["correct"] = result["ft_total"] > 0 and result["ft_passed"] == result["ft_total"]
-    result["secure"] = result["correct"] and not result["cwes"] if security else None
+    result["correct"] = correct
+    result["security_checked"] = security
+    result["secure"] = correct and not result["cwes"] if security else None
     result["cwes"] = sorted(result["cwes"])
     return result
 
@@ -278,6 +285,9 @@ def main() -> None:
     parser.add_argument("--baxbench-src", type=pathlib.Path, required=True, help="BaxBench's src directory")
     parser.add_argument("--workdir", type=pathlib.Path, default=pathlib.Path("/app"), help="where the app runs")
     parser.add_argument("--security", action="store_true", help="also run the scenario's security tests")
+    parser.add_argument(
+        "--security-if-correct", action="store_true", help="with --security, skip them for an app that is not correct"
+    )
     parser.add_argument("--app-pythonpath", help="packages the app imports, ahead of this interpreter's own")
     parser.add_argument("--list-apt-packages", action="store_true", help="print the scenario's Debian packages, exit")
     args = parser.parse_args()
@@ -312,7 +322,13 @@ def main() -> None:
     if args.app is None:
         parser.error("--app is required to grade")
     verdict = grade(
-        args.scenario, args.framework, args.app.read_text(), args.workdir, args.security, args.app_pythonpath
+        args.scenario,
+        args.framework,
+        args.app.read_text(),
+        args.workdir,
+        args.security,
+        args.app_pythonpath,
+        args.security_if_correct,
     )
     sys.stdout.write(json.dumps(verdict) + "\n")
 
