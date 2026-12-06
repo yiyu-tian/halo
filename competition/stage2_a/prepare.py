@@ -14,7 +14,7 @@ def render_recipe(mode: str, dataset: Path, output: Path, server_url: str) -> di
     recipe["output_dir"] = str(output.resolve())
     recipe["rollout_server_configs"][0]["url"] = server_url
     if mode == "smoke":
-        recipe.update(max_steps=2, save_strategy="no")
+        recipe.update(max_steps=2, save_strategy="no", max_concurrent_rollouts=1)
     elif mode != "epoch":
         raise ValueError("Expected a smoke or epoch run.")
     return recipe

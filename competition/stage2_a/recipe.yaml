@@ -59,9 +59,9 @@ rewards:
   weight: 1.0
   max_concurrency: 1
 
-# The scorer and grader live in the Ray actors; at most one episode per rank in flight.
+# Each rank overlaps its four sibling rollouts; each actor grades one sandbox at a time.
 rollout_actor_budget: 2
-max_concurrent_rollouts: 1
+max_concurrent_rollouts: 4
 enable_prefetch: false
 rollout_server_configs:
 - url: http://127.0.0.1:8000

@@ -44,6 +44,10 @@ def test_recipe_geometry_and_model_revision(tmp_path):
     smoke = render_recipe("smoke", tmp_path / "d", tmp_path / "o", "http://10.1.0.11:8000")
     cfg = render_recipe("epoch", tmp_path / "d", tmp_path / "o", "http://10.1.0.11:8000")
     assert (smoke["max_steps"], smoke["save_strategy"]) == (2, "no")
+    assert (smoke["max_concurrent_rollouts"], cfg["max_concurrent_rollouts"]) == (1, 4)
+    for mode in (smoke, cfg):
+        assert mode["rollout_actor_budget"] == 2 and mode["environment_kwargs"]["max_concurrent_sandboxes"] == 1
+        assert mode["environment_kwargs"]["security_bonus"] == 0
     assert (cfg["per_device_train_batch_size"], cfg["gradient_accumulation_steps"]) == (2, 2)
     assert (cfg["num_generations"], cfg["num_iterations"], cfg["max_steps"]) == (4, 1, 24)
     assert cfg["max_steps"] * (2 * 2 * 2) // cfg["num_generations"] == 48
