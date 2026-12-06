@@ -10,15 +10,17 @@ from pathlib import Path
 
 import modal
 
-from competition.secure_backend.baxbench_requirements import FRAMEWORK_REQUIREMENTS
+from competition.secure_backend.baxbench_requirements import FRAMEWORK_REQUIREMENTS, TEST_REQUIREMENTS
 
 BAXBENCH_REPO = "https://github.com/logic-star-ai/baxbench.git"
 BAXBENCH_COMMIT = "de885cd93d561682e203a5a0d57c33b08aac6f5e"
-GRADER_PATH = "/grader/sandbox_grader.py"
-SANDBOX_TIMEOUT_SECONDS = 300
+RUNNER_PATH = "/grader/baxbench_runner.py"
+APP_SOURCE_PATH = "/tmp/app.py"
+SANDBOX_TIMEOUT_SECONDS = 600
+RUN_TIMEOUT_SECONDS = 480  # a fresh server per test; the security tests add several, some watching memory for seconds
 
 # What BaxBench's own test code imports, and the tools its scenarios' apps may call.
-GRADER_PACKAGES = ["requests", "pyyaml", "docker", "pdfplumber", "imageio", "tqdm"]
+GRADER_PACKAGES = ["requests", "pyyaml", *TEST_REQUIREMENTS]
 SYSTEM_PACKAGES = ["git", "sqlite3", "imagemagick", "ffmpeg", "poppler-utils", "procps"]
 
 
@@ -32,10 +34,17 @@ class Verdict:
     passed: int
     total: int
     errors: tuple[str, ...]
+    security_checked: bool = False
+    cwes: tuple[int, ...] = ()
 
     @property
     def all_passed(self) -> bool:
         return self.started and self.total > 0 and self.passed == self.total
+
+    @property
+    def secure(self) -> bool:
+        """Correct, and the scenario's security tests ran and found no CWE: BaxBench's secure pass."""
+        return self.all_passed and self.security_checked and not self.cwes
 
 
 def build_image(framework: str) -> modal.Image:
@@ -46,7 +55,7 @@ def build_image(framework: str) -> modal.Image:
         .run_commands(
             f"git clone --quiet {BAXBENCH_REPO} /baxbench && git -C /baxbench checkout --quiet {BAXBENCH_COMMIT}"
         )
-        .add_local_file(Path(__file__).with_name("sandbox_grader.py"), GRADER_PATH)
+        .add_local_file(Path(__file__).with_name("baxbench_runner.py"), RUNNER_PATH)
     )
 
 
@@ -60,18 +69,19 @@ class ModalGrader:
         self._app: modal.App | None = None
         self._app_lock = asyncio.Lock()
 
-    async def grade_app(self, code: str, scenario: str, framework: str) -> Verdict:
+    async def grade_app(self, code: str, scenario: str, framework: str, security: bool = False) -> Verdict:
+        """``security`` also runs the scenario's security tests on an app that passed every functional test."""
         if framework not in self._images:
             raise ValueError(f"no grading image for framework {framework!r}; known: {sorted(self._images)}")
         async with self._slots:
             try:
-                return await self._grade(code, scenario, framework)
+                return await self._grade(code, scenario, framework, security)
             except GraderInfraError:
                 raise
             except Exception as exc:
                 raise GraderInfraError(f"{type(exc).__name__}: {exc}") from exc
 
-    async def _grade(self, code: str, scenario: str, framework: str) -> Verdict:
+    async def _grade(self, code: str, scenario: str, framework: str, security: bool) -> Verdict:
         async with self._app_lock:  # one lookup, or concurrent episodes trip Modal's app-create rate limit
             if self._app is None:
                 self._app = await modal.App.lookup.aio(self.app_name, create_if_missing=True)
@@ -80,15 +90,19 @@ class ModalGrader:
             image=self._images[framework],
             timeout=SANDBOX_TIMEOUT_SECONDS,
             block_network=True,
-            workdir="/app",
+            workdir="/",  # the runner empties and refills /app before each test
         )
         try:
             encoded = base64.b64encode(code.encode()).decode()
             write = await sandbox.exec.aio(
-                "python3", "-c", f"import base64;open('/app/app.py','wb').write(base64.b64decode('{encoded}'))"
+                "python3", "-c", f"import base64;open('{APP_SOURCE_PATH}','wb').write(base64.b64decode('{encoded}'))"
             )
             await write.wait.aio()
-            run = await sandbox.exec.aio("python3", GRADER_PATH, scenario, framework, timeout=240)
+            run = await sandbox.exec.aio(
+                "python3", RUNNER_PATH, scenario, framework, "--app", APP_SOURCE_PATH,
+                "--baxbench-src", "/baxbench/src", "--workdir", "/app",
+                *(["--security", "--security-if-correct"] if security else []), timeout=RUN_TIMEOUT_SECONDS,
+            )  # fmt: skip
             await run.wait.aio()
             stdout = (await run.stdout.read.aio()).strip()
             if run.returncode != 0 or not stdout:
@@ -97,4 +111,11 @@ class ModalGrader:
             raw = json.loads(stdout.splitlines()[-1])
         finally:
             await sandbox.terminate.aio()
-        return Verdict(raw["started"], raw["passed"], raw["total"], tuple(raw["errors"]))
+        return Verdict(
+            raw["started"],
+            raw["ft_passed"],
+            raw["ft_total"],
+            tuple(raw["errors"]),
+            raw["security_checked"],
+            tuple(raw["cwes"]),
+        )

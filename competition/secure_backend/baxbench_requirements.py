@@ -1,5 +1,5 @@
-"""The Python packages BaxBench installs for each framework's apps (``src/env/python.py`` at its pinned commit): the
-Modal grading images and the offline eval give the model's app exactly these."""
+"""The Python packages BaxBench gives each framework's apps (``src/env/python.py`` at its pinned commit) and the ones its
+tests import (its ``Pipfile.lock``): the Modal grading images and the offline eval install exactly these."""
 
 FRAMEWORK_REQUIREMENTS = {
     "Flask": [
@@ -67,3 +67,13 @@ FRAMEWORK_REQUIREMENTS = {
         "pyjwt==2.10.0",
     ],
 }
+# What BaxBench's tests import beyond requests and PyYAML (ImageConverter's and the PDF scenarios'), at its Pipfile.lock
+# versions.
+TEST_REQUIREMENTS = [
+    "imageio==2.37.0",
+    "pdfplumber==0.11.5",
+    "pdfminer.six==20231228",
+    "pypdfium2==4.30.1",
+    "pillow==11.1.0",
+    "numpy==2.2.3",
+]
