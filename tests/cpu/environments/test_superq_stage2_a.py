@@ -1,16 +1,20 @@
 """Exercise the Stage 2 A dispatch and reward contract without a running cloud service."""
 
 import asyncio
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
 import yaml
+from transformers import TrainerControl, TrainerState
+from transformers.trainer_callback import CallbackHandler, PrinterCallback
 
 from competition.secure_backend.environment import SYSTEM_PROMPT
 from competition.secure_backend.modal_grader import GraderInfraError, Verdict
 from competition.stage2_a import environment
+from competition.stage2_a.metrics import NumericTrainingMetrics
 from competition.stage2_a.prepare import render_recipe
 from halo.environments.episodes.episode_keys import EPISODE_INVALID_KEY
 from halo.environments.rollouts.episode_loop import EpisodeDispatcher
@@ -105,6 +109,36 @@ def test_empty_final_answer_does_not_request_whitecircle(monkeypatch):
     sample = ScoringSample(prompt=PROMPT, completion=[{"role": "assistant", "content": "partial buffer"}])
     verdict = asyncio.run(scorer.score_one(sample))
     assert (verdict.score, verdict.detail) == (0.0, "empty completion")
+
+
+def test_rank_zero_reports_native_finite_metrics_before_console_rounding(capsys):
+    state = TrainerState(global_step=2, is_world_process_zero=True, is_local_process_zero=True)
+    handler = CallbackHandler([NumericTrainingMetrics(), PrinterCallback()], None, None, None, None)
+    logs = {
+        "loss": 0.0,
+        "reward/objective": 0.123456789,
+        "outcome/code_block_found": 0.75,
+        "whitecircle/quality/scored": 1.0,
+        "grad_norm": float("nan"),
+        "reward_std": "unexpected",
+        "sampling/update_skipped": False,
+        "private_payload": 123,
+    }
+    handler.on_log(None, state, TrainerControl(), logs)
+    machine, console = capsys.readouterr().out.strip().splitlines()
+    assert json.loads(machine.removeprefix("SUPERQ_TRAIN_METRICS ")) == {
+        "step": 2,
+        "loss": 0.0,
+        "reward/objective": 0.123456789,
+        "outcome/code_block_found": 0.75,
+        "whitecircle/quality/scored": 1.0,
+    }
+    assert "'reward/objective': '0.1235'" in console
+    state.is_world_process_zero = False
+    NumericTrainingMetrics().on_log(None, state, None, logs)
+    state.is_world_process_zero = True
+    NumericTrainingMetrics().on_log(None, state, None, {"train_runtime": 10.0})
+    assert not capsys.readouterr().out
 
 
 if __name__ == "__main__":
