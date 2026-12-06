@@ -10,6 +10,7 @@ services:
       HF_TOKEN: ""
     volumes: !override
       - ./competition/stage1_smoke/serve.sh:/opt/superq/serve.sh:ro
+      - ./jinja-templates/gpt-oss/gpt-oss-harmony.jinja:/workspace/jinja-templates/gpt-oss/gpt-oss-harmony.jinja:ro
       - ${HF_HOME}:/root/.cache/huggingface
 
   training:

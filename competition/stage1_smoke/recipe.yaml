@@ -1,5 +1,7 @@
 # Three-step Halo online GRPO smoke for the SuperQ Python BaxBench split.
 model_name_or_path: unsloth/gpt-oss-20b-BF16
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
 attn_implementation: eager
 reset_sinks: false
 expert_parallel_size: 2
@@ -74,7 +76,7 @@ num_completions_to_print: 2
 use_peft: false
 vllm_server_port: 8000
 model_revision: cc89b3e7fd423253264883a80a4fa5abc619649f
-reasoning_effort: low
+reasoning_effort: medium
 disable_tqdm: true
 dataloader_num_workers: 0
 logging_nan_inf_filter: false

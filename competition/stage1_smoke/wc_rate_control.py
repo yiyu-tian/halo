@@ -48,7 +48,7 @@ class ProjectRateLimit(Exception):
 
 
 def install():
-    from whitecircle.resources.events import AsyncEvents
+    from whitecircle.resources.events import AsyncEvents  # noqa: PLC0415 — optional dependency, as in Halo's scorer
 
     original_score = wc_halo.WhiteCircleScorer.score_one
     if getattr(original_score, "_superq_rate_guard", False):
@@ -58,8 +58,7 @@ def install():
     async def checked_batch(self, *args, **kwargs):
         result = await original_check(self, *args, **kwargs)
         # Halo 1.3 looks at assistant verdicts. A rejected prompt event also invalidates its context.
-        if any(r.status == "failed" and "rate limit exceeded" in (r.note or "").lower()
-               for r in result.results):
+        if any(r.status == "failed" and "rate limit exceeded" in (r.note or "").lower() for r in result.results):
             raise ProjectRateLimit("rate limit exceeded on an event")
         return result
 
@@ -75,7 +74,7 @@ def install():
             rate_limited = ("rate limit exceeded" in error or "answered 429" in error) and "quota" not in error
             if not rate_limited or attempt == self.term.max_retries:
                 return result
-            delay = min(8.0, 2.0 ** attempt)
+            delay = min(8.0, 2.0**attempt)
             LOG.warning("White Circle rate limit; retrying full conversation in %.1fs", delay)
             await asyncio.sleep(delay)
 

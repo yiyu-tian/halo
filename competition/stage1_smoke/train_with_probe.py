@@ -1,9 +1,10 @@
 """Run the unchanged Halo trainer, observing whether real optimizer updates change weights."""
+
 import json
 import os
-from pathlib import Path
 import runpy
 import sys
+from pathlib import Path
 
 import torch
 from torch.optim.optimizer import register_optimizer_step_post_hook, register_optimizer_step_pre_hook
@@ -41,8 +42,11 @@ def verify(optimizer, args, kwargs):
     # Use host counts for portability across parameter devices.
     changed = sum(int(torch.count_nonzero(after != before).item()) for after, before in snapshots)
     tested = sum(before.numel() for _, before in snapshots)
-    print("SUPERQ_OPTIMIZER " + json.dumps({"optimizer_step": steps,
-          "sampled_weights": tested, "changed_weights": changed}), flush=True)
+    print(  # noqa: T201 — single_node.sh greps this marker
+        "SUPERQ_OPTIMIZER "
+        + json.dumps({"optimizer_step": steps, "sampled_weights": tested, "changed_weights": changed}),
+        flush=True,
+    )
     snapshots.clear()
 
 

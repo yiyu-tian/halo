@@ -1,4 +1,5 @@
 """Prepare the private Python training and validation partitions from their frozen source."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -36,7 +37,7 @@ def main():
         used_tasks.update(tasks)
         used_scenarios.update(scenarios)
         partitions[split] = Dataset.from_list(selected)
-        print(f"SUPERQ_DATA split={split} python_rows={len(selected)} source_sha256={digest}", flush=True)
+        print(f"SUPERQ_DATA split={split} python_rows={len(selected)} source_sha256={digest}", flush=True)  # noqa: T201 — log marker
     partitions.save_to_disk(str(out))
 
 
