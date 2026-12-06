@@ -5,6 +5,8 @@ the judge's verdicts with the BaxBench outcome and retries only failed requests,
 import asyncio
 import json
 
+import pytest
+
 from competition.secure_backend import audit_baxbench
 from competition.secure_backend.environment import AUDIT_CHECKS, SecureBackendEnvironment
 from halo.rewards.scorers.base import ScoreResult
@@ -121,3 +123,7 @@ def test_audit_crosses_verdicts_with_outcomes_and_resumes(tmp_path):
     records = asyncio.run(audit_baxbench.audit_seed(seed, again))
     assert again.asked == ["wrong-outage"]
     assert audit_baxbench.summarize_audit(records)["judged"] == 5
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
