@@ -3,6 +3,8 @@
 
 import json
 
+import pytest
+
 from competition.secure_backend import compare_evals
 
 
@@ -63,3 +65,7 @@ def test_correct_replies_have_no_failure_reason():
     assert compare_evals.failure_reason(row(True)) is None
     assert compare_evals.failure_reason({**row(False), "code_found": False}) == "no <CODE> block"
     assert compare_evals.failure_reason(row(False, started=False)) == "did not start"
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
