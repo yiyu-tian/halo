@@ -12,8 +12,9 @@ import subprocess
 import sys
 import time
 
-import docker
 import requests
+
+import docker
 
 BAXBENCH_SRC = "/baxbench/src"
 APP_DIR = pathlib.Path("/app")
