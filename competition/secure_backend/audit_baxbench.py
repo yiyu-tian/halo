@@ -43,7 +43,7 @@ def build_term(args) -> JudgeTerm:
 
 def build_sample(completion: dict) -> ScoringSample:
     """The judge reads the task and the app file, as the ``final`` view of a training episode shows it."""
-    response = completion["response"]
+    response = completion["response"] or ""  # a generation that produced no text is stored as null
     return ScoringSample(
         prompt=completion["prompt"],
         completion=[{"role": "assistant", "content": response}],

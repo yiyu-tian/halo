@@ -94,6 +94,12 @@ def test_the_judge_reads_the_task_and_the_app_file():
     assert sample.final_answer == APP
 
 
+def test_a_reply_with_no_text_reaches_the_judge_as_empty():
+    sample = audit_baxbench.build_sample({"task_id": "t", "prompt": PROMPT, "response": None})
+    assert sample.completion == [{"role": "assistant", "content": ""}]
+    assert sample.final_answer == audit_baxbench.extract_code("")
+
+
 def test_audit_crosses_verdicts_with_outcomes_and_resumes(tmp_path):
     seed = tmp_path / "seed0"
     write_seed(
