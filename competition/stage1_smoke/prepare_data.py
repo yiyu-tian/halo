@@ -15,12 +15,12 @@ SPLITS = {
 }
 
 
-def main():
-    out = Path("/tmp/superq-grpo-data/python-arrow")
+def main(out=Path("/tmp/superq-grpo-data/python-arrow"), *, splits=("train", "validation")):
     partitions = DatasetDict()
     used_tasks = set()
     used_scenarios = set()
-    for split, (count, digest) in SPLITS.items():
+    for split in splits:
+        count, digest = SPLITS[split]
         filename = split + ".jsonl"
         source = hf_hub_download(REPO, filename, revision=REVISION, repo_type="dataset")
         raw = Path(source).read_bytes()
