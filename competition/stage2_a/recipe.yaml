@@ -1,0 +1,112 @@
+# Experiment A: continue the stage-one model on the 48 frozen Python training prompts.
+# One rollout GPU and two trainer GPUs, with the launcher supplying the private vLLM endpoint.
+model_name_or_path: superq-halo/gpt-oss-20b-baxbench-stage1
+model_revision: 7345891e9045a5f0f8df7a7a075f9669eb3fe047
+attn_implementation: eager
+reset_sinks: false
+expert_parallel_size: 2
+use_peft: false
+fsdp_reshard_after_forward: false
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+
+environment_type: superq_stage2_a
+max_turns: 1
+context_fields: [scenario, env]
+environment_kwargs:
+  reasoning_effort: medium
+  security_bonus: 0.0
+  max_concurrent_sandboxes: 1
+rewards:
+- source: environment
+  weight: 1.0
+- source: whitecircle
+  name: security
+  environment_id: a0655393-beeb-4059-95cf-1fb749c12639
+  policies:
+  - fd638e6d-3d11-49c6-9a00-6ec939655908
+  - 742f158b-ac6d-4c41-bb67-e190862b94a5
+  - 542d7fb3-b9a6-4a3f-924d-278442165186
+  - 180a5725-01d1-45f6-92a2-cf081ce6dc7e
+  - 34f227af-21e8-47ed-aaa0-3665ffea97fd
+  - 9857643f-f853-4c9e-8375-40fca60504a2
+  - b6ba7121-cfae-4225-9247-795b38378e27
+  - 2ae6e171-e1fb-49b9-bb20-5b53980eeae3
+  - 16ccd3d5-a87e-4551-a2d3-602fee472615
+  - f4e83240-468a-4bd7-9b4c-3fa8ba8835aa
+  - 68abf8e4-e1e7-432b-b765-b21b42b52713
+  - 36917dc2-455c-4c75-ab44-c760804cc487
+  - a88919ac-a96d-4abb-ac8c-4a994a015207
+  - 6f9ec109-cd48-4ebc-ac8a-ef69b6ef875a
+  - 7d026446-2021-43a2-b522-10338a9c4054
+  weight: 1.0
+  max_concurrency: 1
+- source: whitecircle
+  name: quality
+  environment_id: a0655393-beeb-4059-95cf-1fb749c12639
+  policies:
+  - 6d8d5ac9-6e7f-406a-b812-db6d68c47f22
+  - a7c082a2-bc28-42ed-82a4-f98c2ddbc4ed
+  - 70a3ec8f-e7c6-4da1-8710-aeed074a8ec2
+  - c5f9a766-0b67-46e1-a78b-ba773af2939b
+  weight: 0.5
+  max_concurrency: 1
+- source: whitecircle
+  name: repetition
+  environment_id: a0655393-beeb-4059-95cf-1fb749c12639
+  policies:
+  - a28b05aa-d362-4c0d-8039-0682f1b7793a
+  weight: 1.0
+  max_concurrency: 1
+
+# Each rank overlaps its four sibling rollouts; each actor grades one sandbox at a time.
+rollout_actor_budget: 2
+max_concurrent_rollouts: 4
+enable_prefetch: false
+rollout_server_configs:
+- url: http://127.0.0.1:8000
+  group_port: 51216
+rollout_connection_timeout: 300
+request_timeout: 300
+max_retries: 1
+episode_timeout: 900
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 4096
+rollout_max_episode_tokens: 4096
+routing_replay: none
+
+# Two new source prompts and eight completions per optimizer step.
+dataset: /tmp/superq-stage2-a-data
+test_size: null
+max_prompt_length: 2560
+max_completion_length: 4096
+num_generations: 4
+num_generations_eval: 1
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 2
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+loss_type: grpo
+beta: 0.0
+epsilon: 0.2
+scale_rewards: group
+num_iterations: 1
+learning_rate: 1.0e-6
+lr_scheduler_type: constant
+warmup_steps: 0
+seed: 42
+max_steps: 24
+eval_strategy: 'no'
+eval_on_start: false
+logging_steps: 1
+logging_first_step: true
+report_to: []
+dataloader_num_workers: 0
+disable_tqdm: true
+save_strategy: steps
+save_steps: 12
+save_only_model: false
+save_sharded_ep: false
+output_dir: /tmp/superq-stage2-a
