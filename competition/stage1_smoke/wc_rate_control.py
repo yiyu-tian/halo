@@ -13,6 +13,7 @@ import os
 import time
 from pathlib import Path
 
+from competition.stage1_smoke.authorization_context import with_authorization_context
 from halo.rewards.scorers import whitecircle as wc_halo
 
 CAPACITY = 5
@@ -63,6 +64,7 @@ def install():
         return result
 
     async def paced_score(self, sample):
+        sample = with_authorization_context(sample, self.term)
         events, _ = wc_halo.conversation_events(sample, self.term.view)
         if len(events) > CAPACITY:
             return wc_halo.ScoreResult(None, error="Single-turn rate guard supports at most five events.")
