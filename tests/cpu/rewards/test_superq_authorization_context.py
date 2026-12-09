@@ -10,10 +10,9 @@ from whitecircle.resources.events import AsyncEvents
 from competition.stage1_smoke import wc_rate_control
 from competition.stage1_smoke.authorization_context import AUTHORIZATION_POLICY_ID, with_authorization_context
 from halo.rewards.samples import ScoringSample, scored_messages
-from halo.rewards.scorers.whitecircle import ScoreResult, WhiteCircleScorer
+from halo.rewards.scorers.base import ScoreResult
+from halo.rewards.scorers.whitecircle import WhiteCircleScorer
 from halo.rewards.terms import View, WhiteCircleTerm
-
-pytestmark = pytest.mark.cpu
 
 TERM = WhiteCircleTerm(name="security", environment_id="team-test", policies=(AUTHORIZATION_POLICY_ID,))
 SPEC = {
