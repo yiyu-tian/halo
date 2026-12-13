@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: unsloth/gpt-oss-20b-BF16
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: modal, nebius, white-circle
+- Best-use tracks: modal, nebius, white-circle, lovable
 - Team lead: @yiyu-tian
 - Branch of the public fork that holds the final code: superq-submission
 
@@ -39,6 +39,7 @@ starting from the published Stage 1 checkpoint `superq-halo/gpt-oss-20b-baxbench
 ## What it builds on
 
 - [BaxBench](https://huggingface.co/datasets/LogicStar/BaxBench): scenarios, tests and the held-out eval
+- [Halo](https://github.com/whitecircle/halo): the GRPO trainer, environments and vLLM image
 
 ## Limits
 
