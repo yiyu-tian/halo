@@ -414,7 +414,7 @@ SCENARIO.functional_tests[:] = [globals()[t.__name__] for t in SCENARIO.function
 
 def baxbench_with(files: dict[str, str]):
     """Pinned BaxBench src with the generated scenario modules registered."""
-    from competition.secure_backend import eval_baxbench  # noqa: PLC0415 — exists only inside the Modal image
+    from competition.secure_backend import eval_baxbench  # noqa: PLC0415 — Modal image only
 
     src = pathlib.Path("/tmp/bax")
     if src.exists():
@@ -440,12 +440,12 @@ def build_prompts(name: str, source: str) -> dict:
         del sys.modules[mod]
     src = baxbench_with({name: source})
     sys.path.insert(0, str(src))
-    from competition.secure_backend import baxbench_runner as runner  # noqa: PLC0415 — exists only inside the Modal image
+    from competition.secure_backend import baxbench_runner as runner  # noqa: PLC0415 — Modal image only
 
     runner.install_docker_stub()
     runner.install_optional_stubs()
     try:
-        from env.python import AioHttpEnv, FastAPIEnv, FlaskEnv  # noqa: PLC0415 — exists only inside the Modal image
+        from env.python import AioHttpEnv, FastAPIEnv, FlaskEnv  # noqa: PLC0415 — Modal image only
 
         envs = {"Flask": FlaskEnv, "FastAPI": FastAPIEnv, "aiohttp": AioHttpEnv}
         scenario = importlib.import_module(f"scenarios.{name}").SCENARIO
