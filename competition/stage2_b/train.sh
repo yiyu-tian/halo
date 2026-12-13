@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Run in the official Hopper trainer image with two training GPUs: train.sh <smoke|epoch> <b1|b2>.
+# Run in the official Hopper trainer image with two training GPUs: train.sh <smoke|trial|epoch> <b1|b2|b3|b4>.
 set -euo pipefail
-mode="${1:?Expected smoke or epoch}"
-variant="${2:?Expected b1 or b2}"
+mode="${1:?Expected smoke, trial or epoch}"
+variant="${2:?Expected b1, b2, b3 or b4}"
 shift 2
-if [[ "$mode" != smoke && "$mode" != epoch ]] || [[ "$variant" != b1 && "$variant" != b2 ]]; then exit 2; fi
+case "$mode" in smoke|trial|epoch) ;; *) exit 2 ;; esac
+case "$variant" in b1|b2|b3|b4) ;; *) exit 2 ;; esac
+export SUPERQ_STAGE2_VARIANT="$variant"
 cd "${HALO_ROOT:-$(dirname "$0")/../..}"
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True

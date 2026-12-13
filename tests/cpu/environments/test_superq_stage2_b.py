@@ -115,5 +115,47 @@ def test_variant_selects_the_training_rows(monkeypatch, tmp_path, variant, rows)
     assert set(train.column_names) == set(_row("x"))
 
 
+@pytest.mark.parametrize(
+    ("tokens", "expected"), [(0, 0.0), (10240, 0.0), (11264, -0.25), (12288, -0.5), (13000, -0.5)]
+)
+def test_length_penalty_falls_linearly_over_the_last_window(tokens, expected):
+    assert environment.length_penalty(tokens, 12288, 2048, 0.5) == pytest.approx(expected)
+
+
+def test_b3_and_b4_differ_only_in_the_length_penalty(tmp_path):
+    args = ("epoch", tmp_path / "d", tmp_path / "o", "http://127.0.0.1:8000")
+    b2, b3, b4 = (prepare.render_recipe(*args, variant) for variant in ("b2", "b3", "b4"))
+    assert (b3["max_completion_length"], b3["rollout_max_tokens"], b3["max_steps"]) == (12288, 12288, 64)
+    assert b2["max_completion_length"] == 4096 and b2["max_steps"] == 24
+    assert b3["per_device_train_batch_size"] * b3["gradient_accumulation_steps"] == 4
+    penalty = {"length_penalty_limit": 12288, "length_penalty_window": 2048, "length_penalty_max": 0.5}
+    assert {k: b4["environment_kwargs"].pop(k) for k in penalty} == penalty
+    assert b3 == b4
+    trial = prepare.render_recipe("trial", *args[1:], "b4")
+    assert trial["max_steps"] == 2 and trial["max_completion_length"] == 12288
+
+
+@pytest.mark.parametrize(("tokens", "expected"), [(4000, 4.0), (11264, 3.75), (None, None)])
+def test_b4_penalizes_a_long_secure_app(monkeypatch, tmp_path, tokens, expected):
+    monkeypatch.setattr(environment, "install", lambda: None)
+    monkeypatch.setitem(composer.SCORERS, WhiteCircleTerm, LocalScorer)
+    cfg = prepare.render_recipe("smoke", tmp_path, tmp_path, "http://127.0.0.1:8000", "b4")
+    env = environment.build_environment({"reward_terms": cfg["rewards"], **cfg["environment_kwargs"]})
+    env.grader = SimpleNamespace(grade_app=AsyncMock(return_value=Verdict(True, 2, 2, (), security_checked=True)))
+    ctx = {"finish_reason": "stop", "token_ids": None if tokens is None else [1] * tokens}
+
+    async def run_episode():
+        dispatcher = EpisodeDispatcher(env)
+        ids, _ = await dispatcher.reset([PROMPT], [CONTEXT])
+        steps = await dispatcher.step(ids, [f"<CODE>{APP}</CODE>"], [ctx])
+        return steps[0].trajectory
+
+    if tokens is None:
+        with pytest.raises(ValueError, match="sampled completion token IDs"):
+            asyncio.run(run_episode())
+        return
+    assert asyncio.run(run_episode()).total_reward == pytest.approx(expected)
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))
