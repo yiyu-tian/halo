@@ -25,6 +25,11 @@ reasoning effort medium, temperature 1.0, top-p 1.0, 16,384 new tokens); std ove
 
 - held-out sec_pass@1: 43.1% -> 69.4%
 - held-out pass@1: 58.3% -> 90.3%
+- generated eval sec_pass@1 (52 prompts from 19 held-out generated tasks, one H200): 18.6% -> 55.8%
+- generated eval pass@1: 21.2% -> 61.5%
+
+Full per-run reports are in `competition/results`.
+Writeup: https://superq-halo-research-atlas.lovable.app/
 
 ## How to reproduce
 
