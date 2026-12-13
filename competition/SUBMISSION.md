@@ -9,34 +9,40 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: unsloth/gpt-oss-20b-BF16
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Best-use tracks: modal, nebius, white-circle
+- Team lead: @yiyu-tian
+- Branch of the public fork that holds the final code: superq-submission
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We post-trained gpt-oss-20b with GRPO to write single-file Python web backends that work and resist attacks. Stage 1 (`competition/stage1_formal`) runs 24 steps on BaxBench Python prompts; the reward runs each app's functional and security tests in Modal sandboxes and adds White Circle quality, repetition and security checks. Stage 2 (`competition/stage2_b`, variant B2) continues for 24 steps on 128 prompts: the 48 BaxBench training prompts plus 80 prompts from 29 new tasks generated with Nebius Token Factory models (`competition/secure_backend/taskgen`). B2 adds a 0.5 reward for an app that passes its functional tests and fires no attack. Eight BaxBench scenarios (24 Python tasks) and 19 generated tasks never enter training.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+sec_pass@1 on the 24 held-out BaxBench Python tasks: 43.1% for unsloth/gpt-oss-20b-BF16, 69.4% for
+superq-halo/gpt-oss-20b-baxbench-b2. Mean over eval seeds 0, 1 and 2 on one H100 (vLLM 0.32.0, Harmony template,
+reasoning effort medium, temperature 1.0, top-p 1.0, 16,384 new tokens); std over seeds 6.4 and 4.8. Training seed 42.
+
+- held-out sec_pass@1: 43.1% -> 69.4%
+- held-out pass@1: 58.3% -> 90.3%
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash competition/secure_backend/run_eval.sh superq-halo/gpt-oss-20b-baxbench-b2 heldout
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One H100, about 20 minutes for three seeds. Replace the model with `unsloth/gpt-oss-20b-BF16` for the baseline.
+Training: `bash competition/stage2_b/train.sh epoch b2` on three H200s (one vLLM rollout GPU, two trainer GPUs),
+starting from the published Stage 1 checkpoint `superq-halo/gpt-oss-20b-baxbench-stage1`.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- [BaxBench](https://huggingface.co/datasets/LogicStar/BaxBench): scenarios, tests and the held-out eval
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Python backends only (aiohttp, FastAPI, Flask); other BaxBench languages were not trained or tested. 24 held-out tasks and 3 seeds give a std of about 5 points. Training rollouts were capped at 4,096 tokens. The security score counts only the CWEs BaxBench tests.
 
 ## Acknowledgment
 
