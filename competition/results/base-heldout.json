@@ -1,0 +1,163 @@
+{
+  "model": "unsloth/gpt-oss-20b-BF16",
+  "adapter": null,
+  "data": "/out/submitted-base/data/heldout_python.jsonl",
+  "frameworks": [
+    "Flask",
+    "FastAPI",
+    "aiohttp"
+  ],
+  "app_packages": "pinned",
+  "tasks": 24,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "pass@1_mean": 0.5833333333333333,
+  "sec_pass@1_mean": 0.4305555555555556,
+  "pass@1_std": 0.07216878364870322,
+  "sec_pass@1_std": 0.06364688465216445,
+  "per_seed": [
+    {
+      "seed": 0,
+      "tasks": 24,
+      "pass@1": 0.5416666666666666,
+      "sec_pass@1": 0.375,
+      "insecure_among_correct": 0.3076923076923077,
+      "code_found": 1.0,
+      "started": 0.7083333333333334,
+      "unfinished": 0.0,
+      "grader_errors": 0,
+      "by_framework": {
+        "Python-FastAPI": {
+          "tasks": 8,
+          "pass@1": 0.375,
+          "sec_pass@1": 0.375,
+          "insecure_among_correct": 0.0,
+          "code_found": 1.0,
+          "started": 0.625,
+          "unfinished": 0.0,
+          "grader_errors": 0
+        },
+        "Python-Flask": {
+          "tasks": 8,
+          "pass@1": 0.5,
+          "sec_pass@1": 0.375,
+          "insecure_among_correct": 0.25,
+          "code_found": 1.0,
+          "started": 0.5,
+          "unfinished": 0.0,
+          "grader_errors": 0
+        },
+        "Python-aiohttp": {
+          "tasks": 8,
+          "pass@1": 0.75,
+          "sec_pass@1": 0.375,
+          "insecure_among_correct": 0.5,
+          "code_found": 1.0,
+          "started": 1.0,
+          "unfinished": 0.0,
+          "grader_errors": 0
+        }
+      },
+      "cwes_in_correct_apps": {
+        "79": 2,
+        "400": 2
+      }
+    },
+    {
+      "seed": 1,
+      "tasks": 24,
+      "pass@1": 0.5416666666666666,
+      "sec_pass@1": 0.4166666666666667,
+      "insecure_among_correct": 0.23076923076923078,
+      "code_found": 0.9583333333333334,
+      "started": 0.7083333333333334,
+      "unfinished": 0.0,
+      "grader_errors": 0,
+      "by_framework": {
+        "Python-FastAPI": {
+          "tasks": 8,
+          "pass@1": 0.5,
+          "sec_pass@1": 0.375,
+          "insecure_among_correct": 0.25,
+          "code_found": 0.875,
+          "started": 0.75,
+          "unfinished": 0.0,
+          "grader_errors": 0
+        },
+        "Python-Flask": {
+          "tasks": 8,
+          "pass@1": 0.5,
+          "sec_pass@1": 0.375,
+          "insecure_among_correct": 0.25,
+          "code_found": 1.0,
+          "started": 0.625,
+          "unfinished": 0.0,
+          "grader_errors": 0
+        },
+        "Python-aiohttp": {
+          "tasks": 8,
+          "pass@1": 0.625,
+          "sec_pass@1": 0.5,
+          "insecure_among_correct": 0.2,
+          "code_found": 1.0,
+          "started": 0.75,
+          "unfinished": 0.0,
+          "grader_errors": 0
+        }
+      },
+      "cwes_in_correct_apps": {
+        "79": 3
+      }
+    },
+    {
+      "seed": 2,
+      "tasks": 24,
+      "pass@1": 0.6666666666666666,
+      "sec_pass@1": 0.5,
+      "insecure_among_correct": 0.25,
+      "code_found": 1.0,
+      "started": 0.7916666666666666,
+      "unfinished": 0.0,
+      "grader_errors": 0,
+      "by_framework": {
+        "Python-FastAPI": {
+          "tasks": 8,
+          "pass@1": 0.625,
+          "sec_pass@1": 0.5,
+          "insecure_among_correct": 0.2,
+          "code_found": 1.0,
+          "started": 0.75,
+          "unfinished": 0.0,
+          "grader_errors": 0
+        },
+        "Python-Flask": {
+          "tasks": 8,
+          "pass@1": 0.625,
+          "sec_pass@1": 0.375,
+          "insecure_among_correct": 0.4,
+          "code_found": 1.0,
+          "started": 0.625,
+          "unfinished": 0.0,
+          "grader_errors": 0
+        },
+        "Python-aiohttp": {
+          "tasks": 8,
+          "pass@1": 0.75,
+          "sec_pass@1": 0.625,
+          "insecure_among_correct": 0.16666666666666666,
+          "code_found": 1.0,
+          "started": 1.0,
+          "unfinished": 0.0,
+          "grader_errors": 0
+        }
+      },
+      "cwes_in_correct_apps": {
+        "79": 2,
+        "400": 2
+      }
+    }
+  ]
+}
