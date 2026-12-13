@@ -164,7 +164,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Codex", model: "gpt-6.3-astra"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
+notes: "Ablation B4 (superq-halo/gpt-oss-20b-baxbench-b4): B2 with 12,288-token rollouts, a length penalty and 64 steps. It scored 63.9 sec_pass@1 and 80.6 pass@1 on the held-out tasks (B2: 69.4 and 90.3) and 57.1 and 61.5 on the generated eval (B2: 55.8 and 61.5), so we submit B2. Full reports: competition/results."           # free form: anything else the judges should know
 limitations: "Python backends only (aiohttp, FastAPI, Flask); other BaxBench languages were not trained or tested. 24 held-out tasks and 3 seeds give a std of about 5 points. Training rollouts were capped at 4,096 tokens. The security score counts only the CWEs BaxBench tests."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
