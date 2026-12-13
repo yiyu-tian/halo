@@ -61,7 +61,11 @@ def test_recipe_geometry_and_model_revision(tmp_path):
     )
     server = (SOURCE / "competition/stage2_a/serve.sh").read_text()
     assert cfg["model_revision"] == "7345891e9045a5f0f8df7a7a075f9669eb3fe047"
-    assert cfg["model_revision"] in server and cfg["model_name_or_path"] in server and "--max-model-len 8192" in server
+    assert (
+        cfg["model_revision"] in server
+        and cfg["model_name_or_path"] in server
+        and '--max-model-len "${SUPERQ_MAX_MODEL_LEN:-8192}"' in server
+    )
 
 
 @pytest.mark.parametrize(
