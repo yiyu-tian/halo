@@ -32,6 +32,7 @@ Full per-run reports are in `competition/results`.
 Writeup: https://superq-halo-research-atlas.lovable.app/
 
 [Team announcement on X](https://x.com/stzoozz/status/2132326981509517716)
+[Team announcement on LinkedIn](https://www.linkedin.com/posts/yiyu-tian_llm-reinforcementlearning-aisecurity-share-7538088257176322049-ksCq/)
 
 ## How to reproduce
 
