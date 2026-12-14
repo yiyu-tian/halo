@@ -15,7 +15,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-We post-trained gpt-oss-20b with GRPO to write single-file Python web backends that work and resist attacks. Stage 1 (`competition/stage1_formal`) runs 24 steps on BaxBench Python prompts; the reward runs each app's functional and security tests in Modal sandboxes and adds White Circle quality, repetition and security checks. Stage 2 (`competition/stage2_b`, variant B2) continues for 24 steps on 128 prompts: the 48 BaxBench training prompts plus 80 prompts from 29 new tasks generated with Nebius Token Factory models (`competition/secure_backend/taskgen`). B2 adds a 0.5 reward for an app that passes its functional tests and fires no attack. Eight BaxBench scenarios (24 Python tasks) and 19 generated tasks never enter training.
+We post-trained gpt-oss-20b with GRPO to write single-file Python web backends that work and resist attacks. Stage 1 (`competition/stage1_formal`) runs 24 steps on BaxBench Python prompts; its reward is only White Circle security, quality and repetition checks. Stage 2 (`competition/stage2_b`, variant B2) continues for 24 steps on 128 prompts: the 48 BaxBench training prompts plus 80 prompts from 29 new tasks generated with Nebius Token Factory models (`competition/secure_backend/taskgen`). Its reward adds each app's functional and security tests, run in Modal sandboxes, and B2 gives a further 0.5 for an app that passes its functional tests and fires no attack. Eight BaxBench scenarios (24 Python tasks) and 19 generated tasks never enter training.
 
 ## Result
 
