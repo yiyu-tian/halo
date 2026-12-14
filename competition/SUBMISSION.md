@@ -31,6 +31,8 @@ reasoning effort medium, temperature 1.0, top-p 1.0, 16,384 new tokens); std ove
 Full per-run reports are in `competition/results`.
 Writeup: https://superq-halo-research-atlas.lovable.app/
 
+[Team announcement on X](https://x.com/stzoozz/status/2132326981509517716)
+
 ## How to reproduce
 
 ```bash
